@@ -2,12 +2,12 @@
 
 Strategy: watch every coin from its CreateEvent and buy only in its first
 few slots of life, once the opening tape shows genuine early buying
-pressure -- at least 6 trades, at least 5 distinct non-creator buyers, at
+pressure -- at least 6 trades, at least 6 distinct non-creator buyers, at
 least 0.1 SOL of net inflow, price up from creation, no creator sell, and
 a creator buy of at most 2.5 SOL in the create slot. The buy is sized at
 the harness's 1%-of-real-reserve cap (stake ceiling 0.30 SOL, so the cap
 almost always binds). Every position exits whole on the first of:
-take-profit +20% over all-in cost, stop-loss -15%, a trailing stop once up
+take-profit +20% over all-in cost, stop-loss -12%, a trailing stop once up
 12% (exit on a 7% pullback from the peak), a 10-slot hold limit,
 or a creator sell. Sells and buys both carry 500 bps of slippage, which
 refuses fills when the price jumps more than 5% across the 2-slot latency
@@ -18,7 +18,7 @@ Why this shape: the launch pump is the only repeatable edge in the dev
 window. Buying later (age > 3 slots) or looser (fewer buyers / less
 inflow) both lose money after fees; holding longer than ~10 slots gives
 the dump time to arrive. The edge is broad, not concentrated: on the dev
-window the bot makes 188 round trips over 188 distinct coins, the 3 best
+window the bot makes 156 round trips over 156 distinct coins, the 3 best
 coins contribute 23% of the gains, and every 6-hour quarter of the window
 meets the guardrails (35-71 round trips per quarter).
 
@@ -49,7 +49,9 @@ STAKE_LAMPORTS = 300_000_000          # 0.30 SOL ceiling; the 1% reserve cap bin
 MIN_BUY_LAMPORTS = 10_000_000        # 0.01 SOL: also the guardrail round-trip size
 MIN_REAL_SOL = 300_000_000           # 0.3 SOL real reserves before entry
 MIN_TRADES = 6
-MIN_BUYERS = 5             # distinct non-creator buyers
+MIN_BUYERS = 6             # distinct non-creator buyers (raised 5 -> 6 on
+                           # 2026-12-11: the 6-buyer filter drops the weakest
+                           # launches; dev net PnL +0.305 -> +0.380 SOL)
 MIN_NET_INFLOW = 100_000_000         # 0.1 SOL net buys minus sells
 MAX_DEV_BUY = 2_500_000_000          # 2.5 SOL creator buy in the create slot
 MIN_RUNUP_BPS = 200        # price now >= create price + 2%
@@ -57,7 +59,10 @@ MAX_RUNUP_BPS = 30_000     # price now <= create price + 300% (skip already-pump
 
 # --- exit parameters --------------------------------------------------------
 TP_BPS = 2000             # +20% over all-in cost
-SL_BPS = 1500             # -15% under all-in cost
+SL_BPS = 1200             # -12% under all-in cost (tightened 1500 -> 1200 on
+                           # 2026-12-11: cuts the losers' tail; with the
+                           # 6-buyer filter, dev net PnL +0.380 -> +0.393 SOL
+                           # and max drawdown 2.20% -> 1.98%)
 TRAIL_ARM_BPS = 1200      # trailing stop arms once up 12%
 TRAIL_BPS = 700           # exit on a 7% fall from the peak value
 MAX_HOLD_SLOTS = 10
